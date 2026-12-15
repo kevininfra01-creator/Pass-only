@@ -31,13 +31,44 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-appl
 .qr svg{width:190px;height:190px;background:#fff;padding:8px;border-radius:8px}
 .exp{display:flex;align-items:center;justify-content:center;height:30px;padding:0;background:#f3f1f1;font-size:14px;color:var(--muted)}
 .exp.dead{color:var(--red);font-weight:700}
+#allPassesPage{position:fixed;inset:0;z-index:20;background:#fafafa;color:#111;overflow-y:auto;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.all-header{height:78px;display:flex;align-items:center;gap:22px;padding:0 22px;font-size:29px;font-weight:400;background:#fafafa}
+.all-header button{border:0;background:none;font-size:36px;line-height:1;color:#222;padding:0;cursor:pointer}
+.pass-list{padding:18px 24px 28px;display:flex;flex-direction:column;gap:30px}
+.history-card{height:142px;flex:0 0 142px;position:relative;overflow:hidden;background:#fff;border:1px solid #ddd;border-radius:16px;box-shadow:0 3px 9px rgba(0,0,0,.2);padding:19px 22px}
+.history-card:before{content:"";position:absolute;left:0;right:0;top:0;height:12px;background:#d6383d}
+.history-title,.history-bottom{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center}
+.history-title{font-size:26px;margin-top:5px}
+.history-bottom{font-size:25px;margin-top:17px;gap:8px;white-space:nowrap}
+.history-bottom b{font-weight:500}
+.status{font-size:17px;color:white;border-radius:24px;padding:8px 17px}
+.status.success{background:#21965d}.status.failed{background:#d83c43}
+.stamp{position:absolute;z-index:1;left:25%;top:28px;transform:rotate(-10deg);border:6px solid rgba(190,55,60,.48);color:rgba(190,55,60,.55);font-family:Georgia,serif;font-weight:900;font-size:48px;line-height:1;padding:3px 12px;letter-spacing:1px;pointer-events:none}
+@media(max-width:390px){.pass-list{padding-left:14px;padding-right:14px}.history-title{font-size:22px}.history-bottom{font-size:19px}.stamp{font-size:37px;left:22%}}
 </style>
 </head>
 <body>
-<div class="top">
+<div class="top" id="passTop">
   <button aria-label="Close" onclick="history.back()">&times;</button>
-  <a href="#all">All passes</a>
+  <a href="#all" onclick="showAllPasses(event)">All passes</a>
 </div>
+
+<section id="allPassesPage" style="display:none">
+  <header class="all-header">
+    <button aria-label="Back to pass" onclick="showDigitalPass()">&#8592;</button>
+    <span>All Passes</span>
+  </header>
+  <div class="pass-list">
+    <article class="history-card"><div class="history-title">Daily Pass <span class="status success">Success</span></div><div class="history-bottom"><span>2026-12-14 16:32:41</span><b>₹35</b></div><div class="stamp">INVALID</div></article>
+    <article class="history-card"><div class="history-title">Daily Pass <span class="status success">Success</span></div><div class="history-bottom"><span>2026-07-23 14:48:43</span><b>₹35</b></div><div class="stamp">INVALID</div></article>
+    <article class="history-card"><div class="history-title">Daily Pass <span class="status success">Success</span></div><div class="history-bottom"><span>2026-07-14 10:51:11</span><b>₹35</b></div><div class="stamp">INVALID</div></article>
+    <article class="history-card"><div class="history-title">Daily Pass <span class="status success">Success</span></div><div class="history-bottom"><span>2026-07-13 15:51:53</span><b>₹35</b></div><div class="stamp">INVALID</div></article>
+    <article class="history-card"><div class="history-title">Daily Pass <span class="status success">Success</span></div><div class="history-bottom"><span>2026-07-12 08:51:57</span><b>₹35</b></div><div class="stamp">INVALID</div></article>
+    <article class="history-card"><div class="history-title">Daily Pass <span class="status failed">Failed</span></div><div class="history-bottom"><span>2026-07-10 08:26:14</span><b>₹35</b></div><div class="stamp">INVALID</div></article>
+    <article class="history-card"><div class="history-title">Daily Pass <span class="status success">Success</span></div><div class="history-bottom"><span>2026-07-09 16:10:42</span><b>₹35</b></div><div class="stamp">INVALID</div></article>
+    <article class="history-card"><div class="history-title">Daily Pass <span class="status success">Success</span></div><div class="history-bottom"><span>2026-07-08 16:09:54</span><b>₹35</b></div><div class="stamp">INVALID</div></article>
+  </div>
+</section>
 <div class="wrap">
   <div class="ticket">
     <div class="head" id="title">Rajkot Rajpath Ltd</div>
@@ -54,6 +85,16 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-appl
   </div>
 </div>
 <script>
+function showAllPasses(e){
+  if(e)e.preventDefault();
+  document.getElementById('allPassesPage').style.display='block';
+  document.body.style.overflow='hidden';
+}
+function showDigitalPass(){
+  document.getElementById('allPassesPage').style.display='none';
+  document.body.style.overflow='';
+}
+
 // Fake QR-style pattern (replace with a real QR library if needed)
 (function(){
   var s=document.getElementById('qr'),h='',seed=7;
@@ -79,14 +120,14 @@ lw.addEventListener('touchend',function(){pd=0});
 document.getElementById('bt').textContent=d.getDate()+' '+m[d.getMonth()]+' '+String(d.getFullYear()).slice(-2)+' | , 6:59 AM';
 document.getElementById('vt').textContent=d.getDate()+' '+m[d.getMonth()]+', '+String(d.getFullYear()).slice(-2)+' | 11:59 PM';})();
 
-// Countdown: starts at 06:21:04, change START to set your own
-var START=6*3600+21*60+4;
-var end=Date.now()+START*1000;
+// Expiry countdown: today at 11:59 PM (device local time)
+var expiry=new Date();
+expiry.setHours(23,59,0,0);
 function pad(n){return String(n).padStart(2,'0')}
 function tick(){
-  var left=Math.max(0,Math.round((end-Date.now())/1000));
+  var left=Math.max(0,Math.floor((expiry.getTime()-Date.now())/1000));
   var el=document.getElementById('exp');
-  if(left===0){el.textContent='Pass expired';el.className='exp dead';return}
+  if(left<=0){el.textContent='Pass expired';el.className='exp dead';return}
   el.textContent='Expires in '+pad(Math.floor(left/3600))+':'+pad(Math.floor(left%3600/60))+':'+pad(left%60);
   setTimeout(tick,1000);
 }
